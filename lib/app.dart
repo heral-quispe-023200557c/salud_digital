@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_router.dart';
+import 'core/theme/accesibilidad_cubit.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/auth_firebase_repository.dart';
 import 'features/auth/data/auth_repository.dart';
@@ -23,10 +24,6 @@ import 'router_refresh.dart';
 
 String _uidActual() => FirebaseAuth.instance.currentUser?.uid ?? '';
 
-/// Raíz de la aplicación.
-///
-/// Los repositorios son inyectables: en pruebas se usan los de memoria; en
-/// producción, Firestore si Firebase está inicializado.
 class AppSalud extends StatefulWidget {
   AppSalud({
     super.key,
@@ -64,6 +61,7 @@ class AppSalud extends StatefulWidget {
 
 class _AppSaludState extends State<AppSalud> {
   late final SesionBloc _sesion;
+  late final AccesibilidadCubit _accesibilidad;
   late final RouterRefresh _refresh;
   late final AppRouter _router;
 
@@ -71,6 +69,7 @@ class _AppSaludState extends State<AppSalud> {
   void initState() {
     super.initState();
     _sesion = SesionBloc(widget._authRepository);
+    _accesibilidad = AccesibilidadCubit();
     _refresh = RouterRefresh(_sesion.stream);
     _router = AppRouter(
       sesion: _sesion,
@@ -87,6 +86,7 @@ class _AppSaludState extends State<AppSalud> {
   void dispose() {
     _router.router.dispose();
     _refresh.dispose();
+    _accesibilidad.close();
     _sesion.close();
     super.dispose();
   }
@@ -108,24 +108,46 @@ class _AppSaludState extends State<AppSalud> {
           value: widget._tomasRepository,
         ),
       ],
-      child: BlocProvider<SesionBloc>.value(
-        value: _sesion,
-        child: MaterialApp.router(
-          title: 'Salud Digital',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.claro,
-          darkTheme: AppTheme.oscuro,
-          highContrastTheme: AppTheme.altoContrasteClaro,
-          highContrastDarkTheme: AppTheme.altoContrasteOscuro,
-          themeMode: ThemeMode.system,
-          routerConfig: _router.router,
-          locale: const Locale('es', 'PE'),
-          supportedLocales: const [Locale('es', 'PE')],
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<SesionBloc>.value(value: _sesion),
+          BlocProvider<AccesibilidadCubit>.value(value: _accesibilidad),
+        ],
+        child: BlocBuilder<AccesibilidadCubit, EstadoAccesibilidad>(
+          builder: (context, estadoAcc) {
+            return MaterialApp.router(
+              title: 'MediAlert Senior',
+              debugShowCheckedModeBanner: false,
+              theme: estadoAcc.altoContraste
+                  ? AppTheme.altoContrasteClaro
+                  : AppTheme.claro,
+              darkTheme: estadoAcc.altoContraste
+                  ? AppTheme.altoContrasteOscuro
+                  : AppTheme.oscuro,
+              highContrastTheme: AppTheme.altoContrasteClaro,
+              highContrastDarkTheme: AppTheme.altoContrasteOscuro,
+              themeMode: estadoAcc.altoContraste
+                  ? ThemeMode.light
+                  : ThemeMode.system,
+              routerConfig: _router.router,
+              locale: const Locale('es', 'PE'),
+              supportedLocales: const [Locale('es', 'PE')],
+              localizationsDelegates: const [
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              builder: (context, child) {
+                final media = MediaQuery.of(context);
+                return MediaQuery(
+                  data: media.copyWith(
+                    textScaler: TextScaler.linear(estadoAcc.escalaTexto),
+                  ),
+                  child: child ?? const SizedBox.shrink(),
+                );
+              },
+            );
+          },
         ),
       ),
     );

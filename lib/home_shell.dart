@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/widgets/aviso_configuracion.dart';
+import 'core/widgets/aviso_limites_uso.dart';
 import 'firebase_bootstrap.dart';
 
-/// Barra inferior compartida por las rutas protegidas.
+/// Barra inferior compartida por las rutas protegidas de MediAlert Senior.
 class HomeShell extends StatelessWidget {
   const HomeShell({
     super.key,
@@ -39,32 +40,35 @@ class HomeShell extends StatelessWidget {
               mensaje: resultadoFirebase.mensaje,
               detalle: resultadoFirebase.detalle,
             ),
+          const AvisoLimitesUso(),
           Expanded(child: child),
         ],
       ),
       bottomNavigationBar: NavigationBar(
+        height: 76,
         selectedIndex: _indice,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         onDestinationSelected: (indice) => context.go(_rutas[indice]),
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard),
-            label: 'Tablero',
+            icon: Icon(Icons.today_outlined, size: 28),
+            selectedIcon: Icon(Icons.today, size: 28),
+            label: 'Hoy',
           ),
           NavigationDestination(
-            icon: Icon(Icons.event_outlined),
-            selectedIcon: Icon(Icons.event),
+            icon: Icon(Icons.event_outlined, size: 28),
+            selectedIcon: Icon(Icons.event, size: 28),
             label: 'Citas',
           ),
           NavigationDestination(
-            icon: Icon(Icons.medication_outlined),
-            selectedIcon: Icon(Icons.medication),
-            label: 'Medicamentos',
+            icon: Icon(Icons.medication_outlined, size: 28),
+            selectedIcon: Icon(Icons.medication, size: 28),
+            label: 'Medicinas',
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Perfil',
+            icon: Icon(Icons.settings_outlined, size: 28),
+            selectedIcon: Icon(Icons.settings, size: 28),
+            label: 'Ajustes',
           ),
         ],
       ),

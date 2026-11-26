@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// Tema institucional de la aplicación.
-///
-/// Un solo esquema generado con `ColorScheme.fromSeed` alimenta cuatro
-/// variantes: claro, oscuro y sus versiones de alto contraste. La tipografía
-/// mantiene un cuerpo base de 18 sp y objetivos táctiles de 48 × 48.
+/// Tema accesible de MediAlert Senior (Nivel AA, textos >= 18 sp, botones >= 56 dp).
 class AppTheme {
   const AppTheme._();
 
-  static const Color azulInstitucional = Color(0xFF194D84);
-  static const Color cianInstitucional = Color(0xFF00CEFE);
+  static const Color primario = Color(0xFF015364); // Contraste 8.67:1
+  static const Color fondoClaro = Color(0xFFF8F8FF); // Contraste 13.88:1
+  static const Color verdeConfirmar = Color(0xFF047857); // Contraste 5.48:1
+  static const Color rojoCancelar = Color(0xFFB91C1C); // Contraste 6.47:1
+  static const Color ambarAvisoFondo = Color(0xFFFEF3C7);
+  static const Color ambarAvisoTexto = Color(0xFF92400E);
 
   static ThemeData get claro => _tema(Brightness.light);
 
@@ -25,11 +25,26 @@ class AppTheme {
     Brightness brillo, {
     double contraste = 0.0,
   }) {
-    final esquema = ColorScheme.fromSeed(
-      seedColor: azulInstitucional,
+    final esClaro = brillo == Brightness.light;
+    final esAltoContraste = contraste >= 1.0;
+
+    final esquemaBase = ColorScheme.fromSeed(
+      seedColor: primario,
       brightness: brillo,
       contrastLevel: contraste,
     );
+
+    final esquema = esClaro
+        ? esquemaBase.copyWith(
+            primary: esAltoContraste ? Colors.black : primario,
+            onPrimary: Colors.white,
+            secondary: verdeConfirmar,
+            onSecondary: Colors.white,
+            error: rojoCancelar,
+            onError: Colors.white,
+            surface: esAltoContraste ? Colors.white : fondoClaro,
+          )
+        : esquemaBase;
 
     final base = ThemeData(
       useMaterial3: true,
@@ -43,7 +58,7 @@ class AppTheme {
       ),
       titleLarge: base.textTheme.titleLarge?.copyWith(
         fontSize: 22,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
       ),
       titleMedium: base.textTheme.titleMedium?.copyWith(
         fontSize: 20,
@@ -58,8 +73,8 @@ class AppTheme {
         height: 1.4,
       ),
       labelLarge: base.textTheme.labelLarge?.copyWith(
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
+        fontSize: 19,
+        fontWeight: FontWeight.w700,
       ),
     );
 
@@ -73,7 +88,7 @@ class AppTheme {
         elevation: 0,
         titleTextStyle: TextStyle(
           fontSize: 22,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
           color: esquema.onPrimary,
         ),
       ),
@@ -82,7 +97,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
         ),
         filled: true,
-        fillColor: esquema.surfaceContainerHighest,
+        fillColor: esClaro ? Colors.white : esquema.surfaceContainerHighest,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 16,
@@ -90,10 +105,10 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(64, 48),
+          minimumSize: const Size(64, 56), // RNF02: altura recomendada 56 dp
           textStyle: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
+            fontSize: 19,
+            fontWeight: FontWeight.w700,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -102,7 +117,7 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(64, 48),
+          minimumSize: const Size(64, 52), // RNF02: >= 48 dp
           textStyle: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
