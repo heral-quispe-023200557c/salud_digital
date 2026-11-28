@@ -29,3 +29,7 @@ Thumbs.db
 # Evidencias locales
 docs/evidencias/*.mp4
 docs/evidencias/*.mov
+
+firebase-debug.log
+firestore-debug.log
+android/.kotlin/

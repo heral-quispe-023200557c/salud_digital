@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:salud_digital/app_router.dart';
+import 'package:salud_digital/core/theme/accesibilidad_cubit.dart';
 import 'package:salud_digital/core/theme/app_theme.dart';
 import 'package:salud_digital/features/auth/data/auth_repositorio_memoria.dart';
 import 'package:salud_digital/features/auth/presentation/bloc/sesion_bloc.dart';
@@ -19,13 +20,13 @@ Future<void> _asentar(WidgetTester tester) async {
 
 void main() {
   late SesionBloc sesion;
+  late AccesibilidadCubit accesibilidad;
   late RouterRefresh refresh;
   late AppRouter appRouter;
 
   void crear({bool conSesion = false}) {
-    sesion = SesionBloc(
-      AuthRepositorioMemoria(conSesionDemo: conSesion),
-    );
+    sesion = SesionBloc(AuthRepositorioMemoria(conSesionDemo: conSesion));
+    accesibilidad = AccesibilidadCubit();
     refresh = RouterRefresh(sesion.stream);
     appRouter = AppRouter(
       sesion: sesion,
@@ -40,8 +41,11 @@ void main() {
 
   Future<void> abrir(WidgetTester tester) async {
     await tester.pumpWidget(
-      BlocProvider<SesionBloc>.value(
-        value: sesion,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<SesionBloc>.value(value: sesion),
+          BlocProvider<AccesibilidadCubit>.value(value: accesibilidad),
+        ],
         child: MaterialApp.router(
           theme: AppTheme.claro,
           routerConfig: appRouter.router,
@@ -54,6 +58,7 @@ void main() {
   tearDown(() {
     appRouter.router.dispose();
     refresh.dispose();
+    accesibilidad.close();
     sesion.close();
   });
 
@@ -65,8 +70,9 @@ void main() {
     expect(find.text('Mis citas'), findsNothing);
   });
 
-  testWidgets('una ruta protegida sin sesión redirige al acceso',
-      (tester) async {
+  testWidgets('una ruta protegida sin sesión redirige al acceso', (
+    tester,
+  ) async {
     crear();
     await abrir(tester);
 
@@ -74,7 +80,7 @@ void main() {
     await _asentar(tester);
 
     expect(find.text('Ingresar'), findsOneWidget);
-    expect(find.text('Mi perfil'), findsNothing);
+    expect(find.text('Ajustes'), findsNothing);
   });
 
   testWidgets('con sesión, la app abre en la agenda', (tester) async {
@@ -92,7 +98,10 @@ void main() {
     appRouter.router.go('/perfil');
     await _asentar(tester);
 
-    expect(find.text('Mi perfil'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text('Ajustes')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('una ruta inexistente muestra el error', (tester) async {
